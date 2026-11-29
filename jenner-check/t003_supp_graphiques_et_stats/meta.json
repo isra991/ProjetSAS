@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_supp_graphiques_et_stats",
+  "source_file": "Programme/Supp.sas",
+  "source_blob_sha": "2ac7967fc2e37fd637aee0d3c1f4be7d391f3e79",
+  "source_commit": "4cb2b419e5d86404b5f9d5ab15a3b6a0e75e06ed",
+  "notes": "Evolution bar charts (sgplot), freq and means; CSV import reads inline sample rows via infile datalines; validvarname=any set in autoexec"
+}

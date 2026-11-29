@@ -1,0 +1,204 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* column names contain accented characters */
+4          options validvarname=any;
+NOTE: Option VALIDVARNAME changed to ANY.
+5
+6          /*------------ PROJET SAS ------------*/
+7
+8          /* Importation des données de l'election 2017 : vote */
+9          data WORK.BASE17;
+10             infile datalines delimiter = ',' MISSOVER DSD lrecl=32767 firstobs=2 ;
+11
+12             informat "Région"N $200. "Département"N $200. Commune $200. Nom_Candidat $8. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best32. ;
+13             format "Région"N "Département"N Commune Nom_Candidat $200. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best12. ;
+14
+15             input "Région"N  $ "Département"N  $ Commune  $ Nom_Candidat  $ Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N ;
+16
+17             if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+18             datalines;
+44         ;
+45         run;
+NOTE: DATA WORK.BASE17
+
+NOTE: Processing inline DATALINES (25 lines)
+
+NOTE: The data set WORK.BASE17 has 24 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+46
+47         /* Importation des données de l'election 2022 : vote */
+48         data WORK.BASE22;
+49             infile datalines delimiter = ',' MISSOVER DSD lrecl=32767 firstobs=2 ;
+50
+51             informat "Région"N $200. "Département"N $200. Commune $200. Nom_Candidat $8. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best32. ;
+52             format "Région"N "Département"N Commune $200. Nom_Candidat $8. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best12. ;
+53
+54             input "Région"N $ "Département"N $ Commune $ Nom_Candidat $ Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N ;
+55
+56             if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+57             datalines;
+83         ;
+84         run;
+NOTE: DATA WORK.BASE22
+
+NOTE: Processing inline DATALINES (25 lines)
+
+NOTE: The data set WORK.BASE22 has 24 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+85
+86         /* Création d'une clé par concaténation de Département, Commune et Nom_Candidat, et renommage de variables */
+87         %macro processData(baseIn, baseOut, year);
+88         	data &baseOut.;
+89         		set &baseIn.;
+90         		cle = trim(left("Département"N)) || "-" || trim(left(Commune)) || "-" || trim(left(Nom_Candidat));
+91         		rename
+92         			Rapport_Inscrit = Rapport_Inscrit&year.
+93         			Rapport_Exprimé = Rapport_Exprimé&year.
+94         			Nombre_de_voix = Nombre_de_voix&year.;
+95         	run;
+96         %mend processData;
+97
+98         %processData(base17, base17_2, 17);
+NOTE: DATA WORK.BASE17_2
+
+
+NOTE: There were 24 observations read from the data set WORK.BASE17.
+NOTE: The data set WORK.BASE17_2 has 24 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99         %processData(base22, base22_2, 22);
+NOTE: DATA WORK.BASE22_2
+
+
+NOTE: There were 24 observations read from the data set WORK.BASE22.
+NOTE: The data set WORK.BASE22_2 has 24 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+100
+101        /* Jointure des deux bases */
+102        proc sql;
+103        	create table data as
+104        	select *
+105        	from base17_2
+106        	inner join base22_2 on base17_2.cle = base22_2.cle;
+107        run;
+NOTE: PROC SQL 
+
+WARNING: Variable région already exists on file WORK.DATA.
+WARNING: Variable département already exists on file WORK.DATA.
+WARNING: Variable commune already exists on file WORK.DATA.
+WARNING: Variable nom_candidat already exists on file WORK.DATA.
+WARNING: Variable cle already exists on file WORK.DATA.
+NOTE: Table WORK.DATA created.
+NOTE: PROC SQL statement used.
+108
+109        /* Début de l'analyse */
+110
+111        /* Création de tables pour chaque candidat */
+112        proc sql;
+113        	create table macron as
+114        	select *
+115        	from data
+116        	where Nom_Candidat = 'MACRON';
+117        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MACRON created.
+NOTE: PROC SQL statement used.
+118
+119        proc sql;
+120        	create table lepen as
+121        	select *
+122        	from data
+123        	where Nom_Candidat = 'LE PEN';
+124        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.LEPEN created.
+NOTE: PROC SQL statement used.
+125
+126        /* Évolution du Rapport_Inscrit par candidat par département en pourcentage */
+127        proc sql;
+128        	create table macronevolution as
+129        	select Département,
+130        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as Évolution
+131        	from macron
+132        	group by Département;
+133        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MACRONEVOLUTION created.
+NOTE: PROC SQL statement used.
+134
+135        proc sql;
+136            create table lepenevolution as
+137        	select Département,
+138        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as Évolution
+139        	from lepen
+140        	group by Département;
+141        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.LEPENEVOLUTION created.
+NOTE: PROC SQL statement used.
+142
+143        proc sgplot data=lepenevolution;
+144          vbar Département / response=Évolution ;
+145
+146          xaxis display=(nolabel);
+147          yaxis label="Évolution (%)";
+148          title "Évolution du Rapport d'Inscrits par Département pour LE PEN (2017-2022)";
+149        run;
+NOTE: PROC SGPLOT data=WORK.LEPENEVOLUTION
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+150
+151        proc sgplot data=macronevolution;
+152          vbar Département / response=Évolution ;
+153
+154          xaxis display=(nolabel);
+155          yaxis label="Évolution (%)";
+156          title "Évolution du Rapport d'Inscrits par Département pour MACRON (2017-2022)";
+157        run;
+NOTE: PROC SGPLOT data=WORK.MACRONEVOLUTION
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+158
+159        /***** ANALYSE DES FREQUENCES ET STATISTIQUES DESCRIPTIVES *****/
+160
+161        /* Répartition géographique des votes en 2017*/
+162        proc freq data=base17;
+163          tables Département;
+164        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+165
+166        /* Répartition géographique des votes en 2022*/
+167        proc freq data=base22;
+168          tables Département;
+169        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+170
+171
+172        /* Distribution des voix pour MACRON */
+173        proc means data=macron;
+174          var Nombre_de_voix17 Nombre_de_voix22;
+175        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+176
+177        /* Distribution des voix pour LEPEN */
+178
+179        proc means data=lepen;
+180          var Nombre_de_voix17 Nombre_de_voix22;
+181        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.

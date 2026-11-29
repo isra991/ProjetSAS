@@ -1,0 +1,25 @@
+{
+  "_captured_at": "2026-11-29T10:30:00Z",
+  "_captured_run_id": "r_09710446f0404515b3293777b3612995",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.BASE17 has 24 observations and 7 variables.",
+    "NOTE: The data set WORK.BASE22 has 24 observations and 7 variables.",
+    "NOTE: The data set WORK.BASE17_2 has 24 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable région already exists on file WORK.DATA.",
+      "Variable département already exists on file WORK.DATA.",
+      "Variable commune already exists on file WORK.DATA.",
+      "Variable nom_candidat already exists on file WORK.DATA.",
+      "Variable cle already exists on file WORK.DATA."
+    ]
+  }
+}
