@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_slide5_abstention_evolution",
+  "source_file": "Programme/Slide5.sas",
+  "source_blob_sha": "002a783f571d83cace4b9d06e45c3bd000b57a23",
+  "source_commit": "4cb2b419e5d86404b5f9d5ab15a3b6a0e75e06ed",
+  "notes": "Abstention evolution 2017-2022 by region/department/commune; CSV import reads inline sample rows via infile datalines; validvarname=any set in autoexec"
+}

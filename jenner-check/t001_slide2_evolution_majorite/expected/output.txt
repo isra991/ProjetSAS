@@ -1,0 +1,99 @@
+                                                   The Jenner System               10:30 Sunday, November 29, 2026     1
+
+
+Obs    Région
+
+ 1     Auvergne et Rhône-Alpes
+ 2     Hauts-de-France
+ 3     Provence-Alpes-Côte d'Azur
+
+                             Evol_
+Obs    M_2017    M_2022    Majorite
+
+ 1     Macron    Macron        1
+ 2     Lepen     Lepen         2
+ 3     Macron    Lepen         3
+
+
+                                                   The Jenner System               10:30 Sunday, November 29, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                    Cumulative    Cumulative
+                         Evol_Majorite    Frequency    Percent     Frequency      Percent
+                         ----------------------------------------------------------------------
+                         1                        1     33.33            1        33.33
+                         2                        1     33.33            2        66.67
+                         3                        1     33.33            3       100.00
+
+                                                   The Jenner System               10:30 Sunday, November 29, 2026     3
+
+
+Obs    Département
+
+ 1     Ain
+ 2     Aisne
+ 3     Allier
+ 4     Alpes-de-Haute-Provence
+
+                             Evol_
+Obs    M_2017    M_2022    Majorite
+
+ 1     Macron    Macron        1
+ 2     Lepen     Lepen         2
+ 3     Macron    Lepen         3
+ 4     Macron    Lepen         3
+
+
+                                                   The Jenner System               10:30 Sunday, November 29, 2026     4
+
+                                                   The FREQ Procedure
+
+                                                                    Cumulative    Cumulative
+                         Evol_Majorite    Frequency    Percent     Frequency      Percent
+                         ----------------------------------------------------------------------
+                         1                        1     25.00            1        25.00
+                         2                        1     25.00            2        50.00
+                         3                        2     50.00            4       100.00
+
+                                                   The Jenner System               10:30 Sunday, November 29, 2026     5
+
+
+Obs    Commune
+
+  1    Abrest
+  2    Achery
+  3    Acy
+  4    Agnicourt-et-Séchelles
+  5    Agonges
+  6    Allemagne-en-Provence
+  7    Allons
+  8    Ambérieux-en-Dombes
+  9    Andelaroche
+ 10    Angles
+
+                             Evol_
+Obs    M_2017    M_2022    Majorite
+
+  1    Macron    Lepen         3
+  2    Lepen     Lepen         2
+  3    Lepen     Lepen         2
+  4    Macron    Lepen         3
+  5    Macron    Macron        1
+  6    Lepen     Lepen         2
+  7    Macron    Macron        1
+  8    Macron    Lepen         3
+  9    Lepen     Lepen         2
+ 10    Macron    Lepen         3
+
+
+                                                   The Jenner System               10:30 Sunday, November 29, 2026     6
+
+                                                   The FREQ Procedure
+
+                                                                    Cumulative    Cumulative
+                         Evol_Majorite    Frequency    Percent     Frequency      Percent
+                         ----------------------------------------------------------------------
+                         1                        4     33.33            4        33.33
+                         2                        4     33.33            8        66.67
+                         3                        4     33.33           12       100.00

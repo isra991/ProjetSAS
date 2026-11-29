@@ -1,0 +1,397 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* column names contain accented characters */
+4          options validvarname=any;
+NOTE: Option VALIDVARNAME changed to ANY.
+5
+6          /*------------ PROJET SAS ------------*/
+7
+8          /* Importation des données de l'election 2017 : vote */
+9          data WORK.BASE17;
+10             infile datalines delimiter = ',' MISSOVER DSD lrecl=32767 firstobs=2 ;
+11
+12             informat "Région"N $200. "Département"N $200. Commune $200. Nom_Candidat $8. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best32. ;
+13             format "Région"N "Département"N Commune Nom_Candidat $200. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best12. ;
+14
+15             input "Région"N  $ "Département"N  $ Commune  $ Nom_Candidat  $ Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N ;
+16
+17             if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+18             datalines;
+44         ;
+45         run;
+NOTE: DATA WORK.BASE17
+
+NOTE: Processing inline DATALINES (25 lines)
+
+NOTE: The data set WORK.BASE17 has 24 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+46
+47         /* Importation des données de l'election 2022 : vote */
+48         data WORK.BASE22;
+49             infile datalines delimiter = ',' MISSOVER DSD lrecl=32767 firstobs=2 ;
+50
+51             informat "Région"N $200. "Département"N $200. Commune $200. Nom_Candidat $8. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best32. ;
+52             format "Région"N "Département"N Commune $200. Nom_Candidat $8. Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N best12. ;
+53
+54             input "Région"N $ "Département"N $ Commune $ Nom_Candidat $ Nombre_de_voix Rapport_Inscrit "Rapport_Exprimé"N ;
+55
+56             if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+57             datalines;
+83         ;
+84         run;
+NOTE: DATA WORK.BASE22
+
+NOTE: Processing inline DATALINES (25 lines)
+
+NOTE: The data set WORK.BASE22 has 24 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+85
+86         /* Création d'une clé par concaténation de Département, Commune et Nom_Candidat, et renommage de variables */
+87         %macro processData(baseIn, baseOut, year);
+88         	data &baseOut.;
+89         		set &baseIn.;
+90         		cle = trim(left("Département"N)) || "-" || trim(left(Commune)) || "-" || trim(left(Nom_Candidat));
+91         		rename
+92         			Rapport_Inscrit = Rapport_Inscrit&year.
+93         			Rapport_Exprimé = Rapport_Exprimé&year.
+94         			Nombre_de_voix = Nombre_de_voix&year.;
+95         	run;
+96         %mend processData;
+97
+98         %processData(base17, base17_2, 17);
+NOTE: DATA WORK.BASE17_2
+
+
+NOTE: There were 24 observations read from the data set WORK.BASE17.
+NOTE: The data set WORK.BASE17_2 has 24 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99         %processData(base22, base22_2, 22);
+NOTE: DATA WORK.BASE22_2
+
+
+NOTE: There were 24 observations read from the data set WORK.BASE22.
+NOTE: The data set WORK.BASE22_2 has 24 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+100
+101        /* Jointure des deux bases */
+102        proc sql;
+103        	create table data as
+104        	select *
+105        	from base17_2
+106        	inner join base22_2 on base17_2.cle = base22_2.cle;
+107        run;
+NOTE: PROC SQL 
+
+WARNING: Variable région already exists on file WORK.DATA.
+WARNING: Variable département already exists on file WORK.DATA.
+WARNING: Variable commune already exists on file WORK.DATA.
+WARNING: Variable nom_candidat already exists on file WORK.DATA.
+WARNING: Variable cle already exists on file WORK.DATA.
+NOTE: Table WORK.DATA created.
+NOTE: PROC SQL statement used.
+108
+109
+110        /* Création de tables pour chaque candidat */
+111        proc sql;
+112        	create table macron as
+113        	select *
+114        	from data
+115        	where Nom_Candidat = 'MACRON';
+116        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MACRON created.
+NOTE: PROC SQL statement used.
+117
+118        proc sql;
+119        	create table lepen as
+120        	select *
+121        	from data
+122        	where Nom_Candidat = 'LE PEN';
+123        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.LEPEN created.
+NOTE: PROC SQL statement used.
+124
+125        /*****************************************************/
+126        /* Évolution du Rapport_Inscrit par candidat par Région en pourcentage et somme des votes */
+127
+128        proc sql;
+129        	create table evol_M as
+130        	select Région,
+131        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as evolution_M,
+132        		   sum(Nombre_de_voix17) as NB_2017_M,
+133        		   sum(Nombre_de_voix22) as NB_2022_M
+134        	from macron
+135        	group by Région;
+136        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL_M created.
+NOTE: PROC SQL statement used.
+137
+138
+139        proc sql;
+140        	create table evol_L as
+141        	select Région,
+142        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as evolution_L,
+143        		    sum(Nombre_de_voix17) as NB_2017_L,
+144        		    sum(Nombre_de_voix22) as NB_2022_L
+145        	from lepen
+146        	group by Région;
+147        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL_L created.
+NOTE: PROC SQL statement used.
+148
+149        /* Carte évolution de la majorité dans les Région */
+150
+151        /*Jointure des bases evol_L et evol_M*/
+152        proc sql;
+153        	create table Evol as
+154        	select  EVOL_M.Région,NB_2017_L, NB_2017_M, NB_2022_M, NB_2022_L
+155        	from  EVOL_M
+156        	inner join  EVOL_L on EVOL_M.Région = EVOL_L.Région;
+157        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL created.
+NOTE: PROC SQL statement used.
+158
+159        data Majorite;
+160           set Evol;
+161
+162           /* Define the majorities for 2017 and 2022 */
+163           if NB_2017_L > NB_2017_M then M_2017 = 'Lepen ';
+164           else M_2017 = 'Macron';
+165
+166           if NB_2022_L > NB_2022_M then M_2022 = 'Lepen ';
+167           else M_2022 = 'Macron';
+168
+169           /* Determine the evolution of the majority based on the previous definitions */
+170           if M_2017 = 'Macron' and M_2022 = 'Macron' then Evol_Majorite = 1;
+171           else if M_2017 = 'Lepen' and M_2022 = 'Lepen' then Evol_Majorite = 2;
+172           else if M_2017 = 'Macron' and M_2022 = 'Lepen' then Evol_Majorite = 3;
+173           else if M_2017 = 'Lepen' and M_2022 = 'Macron' then Evol_Majorite = 4;
+174
+175           keep Région M_2017 M_2022 Evol_Majorite;
+176           /*Cas de l'évolution*/
+177        /* 1 : Majorité pour macron de 2017 à 2022
+178           2 : Majorité pour lepen de 2017 à 2022
+179           3 : Majorité changeante macron -> lepen
+180           4 : Majorité changeante lepen -> macron */
+181        run;
+NOTE: DATA WORK.MAJORITE
+
+
+NOTE: There were 3 observations read from the data set WORK.EVOL.
+NOTE: The data set WORK.MAJORITE has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+182
+183        proc print data=Majorite (obs=10);
+184        run;
+NOTE: PROC PRINT data=WORK.MAJORITE
+
+NOTE: PROC PRINT completed: 3 observations printed, 4 variables
+185
+186        proc freq data=Majorite;
+187           tables Evol_Majorite;
+188        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+189
+190        /*****************************************************/
+191        /* Évolution du Rapport_Inscrit par candidat par département en pourcentage et somme des votes */
+192        /*****************************************************/
+193
+194        proc sql;
+195        	create table evol_M as
+196        	select Département,
+197        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as evolution_M,
+198        		   sum(Nombre_de_voix17) as NB_2017_M,
+199        		   sum(Nombre_de_voix22) as NB_2022_M
+200        	from macron
+201        	group by Département;
+202        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL_M created.
+NOTE: PROC SQL statement used.
+203
+204
+205        proc sql;
+206        	create table evol_L as
+207        	select Département,
+208        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as evolution_L,
+209        		    sum(Nombre_de_voix17) as NB_2017_L,
+210        		    sum(Nombre_de_voix22) as NB_2022_L
+211        	from lepen
+212        	group by Département;
+213        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL_L created.
+NOTE: PROC SQL statement used.
+214
+215        /* Carte évolution de la majorité dans les départements */
+216
+217        /*Jointure des bases evol_L et evol_M*/
+218        proc sql;
+219        	create table Evol as
+220        	select  EVOL_M.Département,NB_2017_L, NB_2017_M, NB_2022_M, NB_2022_L
+221        	from  EVOL_M
+222        	inner join  EVOL_L on EVOL_M.Département = EVOL_L.Département;
+223        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL created.
+NOTE: PROC SQL statement used.
+224
+225        data Majorite;
+226           set Evol;
+227
+228           /* Define the majorities for 2017 and 2022 */
+229           if NB_2017_L > NB_2017_M then M_2017 = 'Lepen ';
+230           else M_2017 = 'Macron';
+231
+232           if NB_2022_L > NB_2022_M then M_2022 = 'Lepen ';
+233           else M_2022 = 'Macron';
+234
+235           /* Determine the evolution of the majority based on the previous definitions */
+236           if M_2017 = 'Macron' and M_2022 = 'Macron' then Evol_Majorite = 1;
+237           else if M_2017 = 'Lepen' and M_2022 = 'Lepen' then Evol_Majorite = 2;
+238           else if M_2017 = 'Macron' and M_2022 = 'Lepen' then Evol_Majorite = 3;
+239           else if M_2017 = 'Lepen' and M_2022 = 'Macron' then Evol_Majorite = 4;
+240
+241           keep Département M_2017 M_2022 Evol_Majorite;
+242           /*Cas de l'évolution*/
+243        /* 1 : Majorité pour macron de 2017 à 2022
+244           2 : Majorité pour lepen de 2017 à 2022
+245           3 : Majorité changeante macron -> lepen
+246           4 : Majorité changeante lepen -> macron */
+247        run;
+NOTE: DATA WORK.MAJORITE
+
+
+NOTE: There were 4 observations read from the data set WORK.EVOL.
+NOTE: The data set WORK.MAJORITE has 4 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+248
+249        proc print data=Majorite (obs=10);
+250        run;
+NOTE: PROC PRINT data=WORK.MAJORITE
+
+NOTE: PROC PRINT completed: 4 observations printed, 4 variables
+251
+252        proc freq data=Majorite;
+253           tables Evol_Majorite;
+254        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+255        /*****************************************************/
+256
+257        /*****************************************************/
+258        /* Évolution du Rapport_Inscrit par candidat par Commune en pourcentage et somme des votes */
+259        /*****************************************************/
+260
+261        proc sql;
+262        	create table evol_M as
+263        	select Commune,
+264        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as evolution_M,
+265        		   sum(Nombre_de_voix17) as NB_2017_M,
+266        		   sum(Nombre_de_voix22) as NB_2022_M
+267        	from macron
+268        	group by Commune;
+269        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL_M created.
+NOTE: PROC SQL statement used.
+270
+271
+272        proc sql;
+273        	create table evol_L as
+274        	select Commune,
+275        		   (sum(Rapport_Inscrit22) - sum(Rapport_Inscrit17))/sum(Rapport_Inscrit17)*100 as evolution_L,
+276        		    sum(Nombre_de_voix17) as NB_2017_L,
+277        		    sum(Nombre_de_voix22) as NB_2022_L
+278        	from lepen
+279        	group by Commune;
+280        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL_L created.
+NOTE: PROC SQL statement used.
+281
+282        /*****************************************************/
+283
+284        /*Jointure des bases evol_L et evol_M*/
+285        proc sql;
+286        	create table Evol as
+287        	select  EVOL_M.Commune,NB_2017_L, NB_2017_M, NB_2022_M, NB_2022_L
+288        	from  EVOL_M
+289        	inner join  EVOL_L on EVOL_M.Commune = EVOL_L.Commune;
+290        run;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.EVOL created.
+NOTE: PROC SQL statement used.
+291
+292        data Majorite;
+293           set Evol;
+294
+295           /* Define the majorities for 2017 and 2022 */
+296           if NB_2017_L > NB_2017_M then M_2017 = 'Lepen ';
+297           else M_2017 = 'Macron';
+298
+299           if NB_2022_L > NB_2022_M then M_2022 = 'Lepen ';
+300           else M_2022 = 'Macron';
+301
+302           /* Determine the evolution of the majority based on the previous definitions */
+303           if M_2017 = 'Macron' and M_2022 = 'Macron' then Evol_Majorite = 1;
+304           else if M_2017 = 'Lepen' and M_2022 = 'Lepen' then Evol_Majorite = 2;
+305           else if M_2017 = 'Macron' and M_2022 = 'Lepen' then Evol_Majorite = 3;
+306           else if M_2017 = 'Lepen' and M_2022 = 'Macron' then Evol_Majorite = 4;
+307
+308           keep Commune M_2017 M_2022 Evol_Majorite;
+309           /*Cas de l'évolution*/
+310        /* 1 : Majorité pour macron de 2017 à 2022
+311           2 : Majorité pour lepen de 2017 à 2022
+312           3 : Majorité changeante macron -> lepen
+313           4 : Majorité changeante lepen -> macron */
+314        run;
+NOTE: DATA WORK.MAJORITE
+
+
+NOTE: There were 12 observations read from the data set WORK.EVOL.
+NOTE: The data set WORK.MAJORITE has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+315
+316        proc print data=Majorite (obs=10);
+317        run;
+NOTE: PROC PRINT data=WORK.MAJORITE
+
+NOTE: PROC PRINT completed: 10 observations printed, 4 variables
+318
+319        proc freq data=Majorite;
+320           tables Evol_Majorite;
+321        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.

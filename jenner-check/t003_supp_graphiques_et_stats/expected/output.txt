@@ -1,0 +1,49 @@
+                        Évolution du Rapport d'Inscrits par Département pour MACRON (2017-2022)                        1
+                                                                                   10:30 Sunday, November 29, 2026
+
+                                                   The FREQ Procedure
+
+                                                                         Cumulative    Cumulative
+                    Département                Frequency    Percent     Frequency      Percent
+                    --------------------------------------------------------------------------------
+                    Ain                                6     25.00            6        25.00
+                    Aisne                              6     25.00           12        50.00
+                    Allier                             6     25.00           18        75.00
+                    Alpes-de-Haute-Provence            6     25.00           24       100.00
+
+                        Évolution du Rapport d'Inscrits par Département pour MACRON (2017-2022)                        2
+                                                                                   10:30 Sunday, November 29, 2026
+
+                                                   The FREQ Procedure
+
+                                                                         Cumulative    Cumulative
+                    Département                Frequency    Percent     Frequency      Percent
+                    --------------------------------------------------------------------------------
+                    Ain                                6     25.00            6        25.00
+                    Aisne                              6     25.00           12        50.00
+                    Allier                             6     25.00           18        75.00
+                    Alpes-de-Haute-Provence            6     25.00           24       100.00
+
+                        Évolution du Rapport d'Inscrits par Département pour MACRON (2017-2022)                        3
+                                                                                   10:30 Sunday, November 29, 2026
+
+                                                  The MEANS Procedure
+
+                 Variable             N            Mean         Std Dev         Minimum         Maximum
+                 --------------------------------------------------------------------------------------
+                 Nombre_de_voix17    12     208.4166667     242.2010654      27.0000000     880.0000000
+                 Nombre_de_voix22    12     190.0000000     231.9051530      20.0000000     818.0000000
+                 --------------------------------------------------------------------------------------
+
+
+                        Évolution du Rapport d'Inscrits par Département pour MACRON (2017-2022)                        4
+                                                                                   10:30 Sunday, November 29, 2026
+
+                                                  The MEANS Procedure
+
+                 Variable             N            Mean         Std Dev         Minimum         Maximum
+                 --------------------------------------------------------------------------------------
+                 Nombre_de_voix17    12     170.0000000     162.1329421      24.0000000     531.0000000
+                 Nombre_de_voix22    12     219.3333333     241.7975612      26.0000000     823.0000000
+                 --------------------------------------------------------------------------------------
+
